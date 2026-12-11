@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ИИ-тренажер: Анализ бухгалтерского баланса ООО «Вектор-Учет»</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --accent: #0f766e;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1e40af);
+      color: #fff;
+      padding: 18px 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 22px auto 40px;
+      padding: 0 16px;
+    }
+
+    .student-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+    }
+
+    .student-bar label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .steps-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .step-tab {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .step-tab.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .step-tab.done {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+
+    .security-note {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr.total-row {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+
+    .highlight-risk {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button.btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button.btn:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    button.btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    button.btn-accent {
+      background: var(--accent);
+    }
+
+    button.btn-accent:hover {
+      background: #0d9488;
+    }
+
+    button.btn-report {
+      background: #15803d;
+    }
+
+    button.btn-report:hover {
+      background: #166534;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .kpi-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .kpi-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .status-bad {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: #fecaca;
+    }
+
+    .status-warn {
+      color: var(--warn);
+      background: var(--warn-bg);
+      border-color: #fde68a;
+    }
+
+    .status-ok {
+      color: var(--ok);
+      background: var(--ok-bg);
+      border-color: #bbf7d0;
+    }
+
+    .ai-box {
+      background: #f8fafc;
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .ai-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .checklist-item:hover {
+      background: #f8fafc;
+    }
+
+    .checklist-item input {
+      margin-top: 4px;
+      transform: scale(1.2);
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .report-preview {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px dashed #64748b;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 700px) {
+      .steps-nav, .student-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .steps-nav, .btn-row, .security-note {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #999;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Цифровой тренажер: Анализ бухгалтерского баланса</h1>
+      <div style="font-size: 0.9rem; opacity: 0.9;">Специальность 38.02.01 «Экономика и бухгалтерский учет (по отраслям)»</div>
+    </div>
+    <div class="badge">Кейс: ООО «Вектор-Учет» (обезличенные данные)</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="security-note">
+    <strong>Правило цифровой гигиены:</strong> все показатели в тренажере являются учебными и обезличенными. ИИ выступает как <em>«младший аналитик»</em> — его выводы требуют обязательной верификации по цифрам баланса.
+  </div>
+
+  <!-- Поля данных студента -->
+  <div class="student-bar">
+    <div>
+      <label for="student-name">ФИО обучающегося (для формирования отчета):</label>
+      <input type="text" id="student-name" placeholder="Например: Иванова Анна Сергеевна" />
+    </div>
+    <div>
+      <label for="student-group">Учебная группа:</label>
+      <input type="text" id="student-group" placeholder="Например: БУ-31" />
+    </div>
+  </div>
+
+  <!-- Навигация по этапам -->
+  <div class="steps-nav">
+    <button class="step-tab active" id="tab-1" onclick="goStep(1)">Шаг 1. Расчет в ЦОР и коэффициенты</button>
+    <button class="step-tab" id="tab-2" onclick="goStep(2)">Шаг 2. Заключение ИИ-ассистента</button>
+    <button class="step-tab" id="tab-3" onclick="goStep(3)">Шаг 3. Верификация и отчет</button>
+  </div>
+
+  <!-- ШАГ 1 -->
+  <section class="card" id="step-1">
+    <h2>Шаг 1. Экспресс-анализ модельного баланса ООО «Вектор-Учет» (тыс. руб.)</h2>
+    <p>Изучите исходные показатели условной организации и нажмите кнопку расчета отклонений и коэффициентов ликвидности.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Раздел / Показатель баланса</th>
+          <th class="num">Начало периода</th>
+          <th class="num">Конец периода</th>
+          <th class="num">Изменение (+/-)</th>
+          <th class="num">Темп прироста, %</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>I. Внеоборотные активы</strong></td>
+          <td class="num">1 000</td>
+          <td class="num">950</td>
+          <td class="num calc-col" data-diff="-50">—</td>
+          <td class="num calc-col" data-pct="-5,0%">—</td>
+        </tr>
+        <tr>
+          <td><strong>II. Оборотные активы</strong>, всего:</td>
+          <td class="num">1 500</td>
+          <td class="num">2 050</td>
+          <td class="num calc-col" data-diff="+550">—</td>
+          <td class="num calc-col" data-pct="+36,7%">—</td>
+        </tr>
+        <tr>
+          <td>&nbsp;&nbsp;— запасы</td>
+          <td class="num">500</td>
+          <td class="num">450</td>
+          <td class="num calc-col" data-diff="-50">—</td>
+          <td class="num calc-col" data-pct="-10,0%">—</td>
+        </tr>
+        <tr>
+          <td>&nbsp;&nbsp;— дебиторская задолженность <span class="highlight-risk">(в т.ч. просроченная &gt; 6 мес. — 620)</span></td>
+          <td class="num">300</td>
+          <td class="num">1 150</td>
+          <td class="num calc-col highlight-risk" data-diff="+850">—</td>
+          <td class="num calc-col highlight-risk" data-pct="+283,3%">—</td>
+        </tr>
+        <tr>
+          <td>&nbsp;&nbsp;— денежные средства</td>
+          <td class="num">700</td>
+          <td class="num">450</td>
+          <td class="num calc-col highlight-risk" data-diff="-250">—</td>
+          <td class="num calc-col highlight-risk" data-pct="-35,7%">—</td>
+        </tr>
+        <tr class="total-row">
+          <td>БАЛАНС (АКТИВ)</td>
+          <td class="num">2 500</td>
+          <td class="num">3 000</td>
+          <td class="num calc-col" data-diff="+500">—</td>
+          <td class="num calc-col" data-pct="+20,0%">—</td>
+        </tr>
+        <tr>
+          <td><strong>III. Капитал и резервы</strong></td>
+          <td class="num">1 600</td>
+          <td class="num">1 650</td>
+          <td class="num calc-col" data-diff="+50">—</td>
+          <td class="num calc-col" data-pct="+3,1%">—</td>
+        </tr>
+        <tr>
+          <td><strong>IV. Долгосрочные обязательства</strong></td>
+          <td class="num">400</td>
+          <td class="num">350</td>
+          <td class="num calc-col" data-diff="-50">—</td>
+          <td class="num calc-col" data-pct="-12,5%">—</td>
+        </tr>
+        <tr>
+          <td><strong>V. Краткосрочные обязательства</strong> (кредиторская задолженность)</td>
+          <td class="num">500</td>
+          <td class="num">1 000</td>
+          <td class="num calc-col highlight-risk" data-diff="+500">—</td>
+          <td class="num calc-col highlight-risk" data-pct="+100,0%">—</td>
+        </tr>
+        <tr class="total-row">
+          <td>БАЛАНС (ПАССИВ)</td>
+          <td class="num">2 500</td>
+          <td class="num">3 000</td>
+          <td class="num calc-col" data-diff="+500">—</td>
+          <td class="num calc-col" data-pct="+20,0%">—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="btn-row">
+      <button class="btn btn-accent" onclick="calculateBalance()">Рассчитать отклонения и коэффициенты в ЦОР</button>
+      <button class="btn" id="btn-to-step2" onclick="goStep(2)" style="display:none;">Перейти к проверке отчета ИИ →</button>
+    </div>
+
+    <div id="kpi-panel" class="kpi-grid hidden">
+      <div class="kpi-box status-bad">
+        <div class="kpi-title">Коэффициент абсолютной ликвидности (норма ≥ 0,2–0,5)</div>
+        <div class="kpi-val">1,40 → 0,45 (-0,95)</div>
+        <div style="font-size:0.85rem; margin-top:4px;">Денег (450) не хватает даже на половину текущих долгов (1 000).</div>
+      </div>
+      <div class="kpi-box status-warn">
+        <div class="kpi-title">Коэффициент текущей ликвидности (норма ≥ 1,5–2,0)</div>
+        <div class="kpi-val">3,00 → 2,05 (с просрочкой: 1,43)</div>
+        <div style="font-size:0.85rem; margin-top:4px;">Без неликвидной дебиторки (620) показатель ниже норматива.</div>
+      </div>
+      <div class="kpi-box status-warn">
+        <div class="kpi-title">Коэффициент автономии (норма ≥ 0,5)</div>
+        <div class="kpi-val">0,64 → 0,55 (-0,09)</div>
+        <div style="font-size:0.85rem; margin-top:4px;">Доля собственного капитала снизилась из-за роста кредиторки.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ШАГ 2 -->
+  <section class="card hidden" id="step-2">
+    <h2>Шаг 2. Запрос к ИИ-тренажеру («Младший финансовый аналитик»)</h2>
+    <p>Нажмите кнопку ниже, чтобы сформировать экспресс-заключение ИИ по данным баланса ООО «Вектор-Учет», и внимательно проанализируйте его утверждения.</p>
+
+    <div class="btn-row">
+      <button class="btn btn-accent" onclick="generateAIReport()">Получить заключение ИИ-ассистента</button>
+      <button class="btn btn-secondary" onclick="goStep(1)">← Назад к таблице баланса</button>
+    </div>
+
+    <div id="ai-output" class="ai-box hidden">
+      <div class="ai-header">🤖 Отчет ИИ-ассистента («Младший аналитик»):</div>
+      <p style="margin:0 0 8px;">
+        «По итогам экспресс-анализа бухгалтерского баланса <strong>ООО «Вектор-Учет»</strong> финансовое состояние организации оценивается как <strong>устойчивое, а платежеспособность — как высокая</strong>.
+      </p>
+      <p style="margin:0 0 8px;">
+        Наблюдается уверенная положительная динамика развития: валюта баланса увеличилась на <strong>500 тыс. руб. (+20%)</strong>, что свидетельствует о расширении масштабов деятельности. Оборотные активы выросли на <strong>550 тыс. руб.</strong> (с 1 500 до 2 050 тыс. руб.), при этом предприятие сократило долгосрочные обязательства на 50 тыс. руб. и нарастило собственный капитал.
+      </p>
+      <p style="margin:0;">
+        <strong>Вывод:</strong> компания располагает достаточным объемом оборотных средств для своевременного погашения всех обязательств, рисков потери платежеспособности не выявлено».
+      </p>
+    </div>
+
+    <div class="btn-row" id="step2-next" style="display:none;">
+      <button class="btn" onclick="goStep(3)">Найдена неточность! Перейти к верификации →</button>
+    </div>
+  </section>
+
+  <!-- ШАГ 3 -->
+  <section class="card hidden" id="step-3">
+    <h2>Шаг 3. Верификация вывода ИИ и формирование отчета</h2>
+    <p>Отметьте <strong>все реальные ошибки и упущения</strong>, которые допустил ИИ-ассистент в своем отчете (будьте внимательны: среди вариантов есть один неверный):</p>
+
+    <label class="checklist-item">
+      <input type="checkbox" id="chk-1" />
+      <span><strong>1. Не учтено качество оборотных активов:</strong> рост произошел за счет скачка дебиторской задолженности (+850 тыс. руб.), из которой 620 тыс. руб. — просроченная (низколиквидный актив).</span>
+    </label>
+
+    <label class="checklist-item">
+      <input type="checkbox" id="chk-2" />
+      <span><strong>2. Проигнорировано сокращение «живых» денег:</strong> денежные средства упали на 250 тыс. руб. (с 700 до 450 тыс. руб.).</span>
+    </label>
+
+    <label class="checklist-item">
+      <input type="checkbox" id="chk-3" />
+      <span><strong>3. Не оценен двукратный рост краткосрочных обязательств:</strong> кредиторская задолженность выросла с 500 до 1 000 тыс. руб., что создает риск кассового разрыва.</span>
+    </label>
+
+    <label class="checklist-item">
+      <input type="checkbox" id="chk-4" />
+      <span><strong>4. Ошибка в оценке внеоборотных активов:</strong> их рост на 500 тыс. руб. привел к заморозке оборотного капитала. <em>(Ловушка проверки!)</em></span>
+    </label>
+
+    <div style="margin-top: 14px;">
+      <label for="student-verdict"><strong>Ваш итоговый профессиональный вывод (1–2 предложения для руководителя):</strong></label>
+      <textarea id="student-verdict" rows="2" placeholder="Например: Вывод ИИ ошибочен — несмотря на рост валюты баланса, платежеспособность снизилась из-за просроченной дебиторской задолженности, падения денежных средств и роста краткосрочных долгов."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-accent" onclick="checkVerification()">Проверить верификацию и оценить</button>
+      <button class="btn btn-report" id="btn-download" onclick="downloadReport()" style="display:none;">📥 Скачать отчет (.txt)</button>
+      <button class="btn btn-secondary" id="btn-print" onclick="window.print()" style="display:none;">🖨️ Печать / PDF</button>
+      <button class="btn btn-secondary" onclick="goStep(2)">← Назад к отчету ИИ</button>
+      <button class="btn btn-secondary" onclick="resetAll()">Сбросить</button>
+    </div>
+
+    <div id="final-feedback" class="feedback"></div>
+    <div id="report-preview" class="report-preview"></div>
+  </section>
+</div>
+
+<script>
+  let lastReportText = '';
+
+  function goStep(step) {
+    [1, 2, 3].forEach(n => {
+      document.getElementById('step-' + n).classList.toggle('hidden', n !== step);
+      document.getElementById('tab-' + n).classList.toggle('active', n === step);
+    });
+  }
+
+  function calculateBalance() {
+    document.querySelectorAll('.calc-col').forEach(cell => {
+      if (cell.dataset.diff) cell.textContent = cell.dataset.diff;
+      if (cell.dataset.pct) cell.textContent = cell.dataset.pct;
+    });
+    document.getElementById('kpi-panel').classList.remove('hidden');
+    document.getElementById('btn-to-step2').style.display = 'inline-block';
+    document.getElementById('tab-1').classList.add('done');
+  }
+
+  function generateAIReport() {
+    document.getElementById('ai-output').classList.remove('hidden');
+    document.getElementById('step2-next').style.display = 'inline-block';
+    document.getElementById('tab-2').classList.add('done');
+  }
+
+  function checkVerification() {
+    const name = document.getElementById('student-name').value.trim() || 'Не указано';
+    const group = document.getElementById('student-group').value.trim() || 'Не указана';
+    const c1 = document.getElementById('chk-1').checked;
+    const c2 = document.getElementById('chk-2').checked;
+    const c3 = document.getElementById('chk-3').checked;
+    const c4 = document.getElementById('chk-4').checked;
+    const verdict = document.getElementById('student-verdict').value.trim();
+
+    let rawScore = 0;
+    if (c1) rawScore += 1;
+    if (c2) rawScore += 1;
+    if (c3) rawScore += 1;
+    if (c4) rawScore -= 1;
+    if (verdict.length >= 15) rawScore += 1;
+    const finalScore = Math.max(rawScore, 0);
+
+    const fb = document.getElementById('final-feedback');
+    fb.style.display = 'block';
+    fb.className = 'feedback';
+
+    let statusLabel = '';
+    if (c1 && c2 && c3 && !c4) {
+      fb.classList.add('status-ok');
+      document.getElementById('tab-3').classList.add('done');
+      statusLabel = 'Верификация выполнена успешно (100%)';
+      fb.innerHTML = `
+        <strong>Отлично! ${statusLabel} — набрано ${finalScore}/4 балла.</strong><br>
+        Вы точно выявили «галлюцинацию» оптимизма ИИ: рост оборотных активов обеспечен неликвидной просроченной дебиторкой (620 тыс. руб.), «живые» деньги упали до 450 тыс. руб., а краткосрочные обязательства выросли до 1 000 тыс. руб. Внеоборотные активы при этом не росли, а снизились на 50 тыс. руб.
+      `;
+    } else {
+      fb.classList.add('status-warn');
+      statusLabel = 'Требуется уточнение по строкам баланса';
+      fb.innerHTML = `
+        <strong>${statusLabel} — набрано ${finalScore}/4 балла.</strong><br>
+        Проверьте еще раз таблицу баланса:
+        <ul style="margin:6px 0 0; padding-left:20px;">
+          <li>Пункты <strong>1, 2 и 3</strong> — реальные ошибки ИИ (просроченная дебиторка 620 тыс. руб., падение денег на 250 тыс. руб., рост кредиторки вдвое).</li>
+          <li>Пункт <strong>4</strong> — ловушка: внеоборотные активы снизились на 50 тыс. руб., а не выросли.</li>
+        </ul>
+      `;
+    }
+
+    const now = new Date().toLocaleString('ru-RU');
+    const selectedItems = [
+      c1 ? '[+] Пункт 1: Не учтена просроченная дебиторская задолженность (620 тыс. руб.)' : '[-] Пункт 1: Не отмечен',
+      c2 ? '[+] Пункт 2: Проигнорировано снижение денежных средств (-250 тыс. руб.)' : '[-] Пункт 2: Не отмечен',
+      c3 ? '[+] Пункт 3: Не оценен рост краткосрочных обязательств (+500 тыс. руб.)' : '[-] Пункт 3: Не отмечен',
+      c4 ? '[!] Пункт 4 (ловушка): Ошибочно отмечен рост внеоборотных активов' : '[OK] Пункт 4 (ловушка): Корректно отклонен'
+    ].join('\n');
+
+    lastReportText =
+`====================================================================
+ОТЧЕТ ПО ЦИФРОВОМУ ТРЕНАЖЕРУ: АНАЛИЗ БУХГАЛТЕРСКОГО БАЛАНСА
+Кейс: ООО «Вектор-Учет» (обезличенные учебные данные)
+====================================================================
+Обучающийся: ${name}
+Группа:      ${group}
+Дата/время:  ${now}
+Результат:   ${finalScore} из 4 баллов (${statusLabel})
+
+1. РЕЗУЛЬТАТЫ ВЕРИФИКАЦИИ ОТЧЕТА ИИ-АССИСТЕНТА:
+${selectedItems}
+
+2. ИТОГОВЫЙ ПРОФЕССИОНАЛЬНЫЙ ВЫВОД ОБУЧАЮЩЕГОСЯ:
+${verdict || '(Текст вывода не заполнен)'}
+
+3. СПРАВОЧНО (КЛЮЧЕВЫЕ ПОКАЗАТЕЛИ ПО КЕЙСУ ООО «ВЕКТОР-УЧЕТ»):
+- Валюта баланса: 2 500 -> 3 000 тыс. руб. (+500 тыс. руб.)
+- Дебиторская задолженность: 300 -> 1 150 тыс. руб. (просроченная — 620 тыс. руб.)
+- Денежные средства: 700 -> 450 тыс. руб. (-250 тыс. руб.)
+- Краткосрочные обязательства: 500 -> 1 000 тыс. руб. (+500 тыс. руб.)
+- Коэффициент абсолютной ликвидности: 1,40 -> 0,45
+====================================================================`;
+
+    const preview = document.getElementById('report-preview');
+    preview.textContent = lastReportText;
+    preview.style.display = 'block';
+
+    document.getElementById('btn-download').style.display = 'inline-block';
+    document.getElementById('btn-print').style.display = 'inline-block';
+  }
+
+  function downloadReport() {
+    if (!lastReportText) return;
+    const rawName = document.getElementById('student-name').value.trim();
+    const safeName = rawName
+      ? rawName.replace(/[^a-zA-Zа-яА-ЯёЁ0-9_-]/g, '_')
+      : 'Student';
+    const blob = new Blob([lastReportText], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Otchet_Vektor_Uchet_${safeName}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.calc-col').forEach(cell => cell.textContent = '—');
+    document.getElementById('kpi-panel').classList.add('hidden');
+    document.getElementById('btn-to-step2').style.display = 'none';
+    document.getElementById('ai-output').classList.add('hidden');
+    document.getElementById('step2-next').style.display = 'none';
+    ['chk-1', 'chk-2', 'chk-3', 'chk-4'].forEach(id => document.getElementById(id).checked = false);
+    document.getElementById('student-verdict').value = '';
+    document.getElementById('final-feedback').style.display = 'none';
+    document.getElementById('report-preview').style.display = 'none';
+    document.getElementById('btn-download').style.display = 'none';
+    document.getElementById('btn-print').style.display = 'none';
+    lastReportText = '';
+    [1, 2, 3].forEach(n => document.getElementById('tab-' + n).classList.remove('done'));
+    goStep(1);
+  }
+</script>
+
+</body>
+</html>
